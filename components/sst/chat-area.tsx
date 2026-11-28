@@ -126,6 +126,10 @@ export function ChatArea({ onMenuClick, onSendMessage, isLoading, conversationId
     document.body.removeChild(link);
   };
 
+  function handleGoogleLogin(): void {
+    throw new Error("Function not implemented.");
+  }
+
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden transition-colors duration-300">
       
@@ -202,7 +206,9 @@ export function ChatArea({ onMenuClick, onSendMessage, isLoading, conversationId
 
       {/* Chat Input */}
       <div className="absolute bottom-0 left-0 right-0 z-20">
-        <ChatInput onSendMessage={handleInternalSend} isLoading={isLoading} />
+        <ChatInput onSendMessage={handleInternalSend} isLoading={isLoading} 
+        onGoogleLogin={handleGoogleLogin}
+        />
       </div>
     </div>
   )

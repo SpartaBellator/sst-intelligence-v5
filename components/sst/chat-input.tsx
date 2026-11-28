@@ -10,15 +10,18 @@ import { useTheme } from "@/providers/theme-provider"; // ADICIONADO: Importaç�
 export function ChatInput({ 
   onSendMessage, 
   isLoading,
-  variant = "default"
+  variant = "default",
+  onGoogleLogin
 }: { 
   onSendMessage: (text: string, image_data?: string, userName?: string) => void, 
   isLoading?: boolean,
-  variant?: "default" | "inline"
+  variant?: "default" | "inline",
+  onGoogleLogin?: () => void
 }) {
   const [message, setMessage] = useState("")
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -83,6 +86,13 @@ export function ChatInput({
 
   const handleSend = async () => {
     if ((!message.trim() && !selectedImage) || isLoading) return;
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
     const textToSend = message;
     const imagePreview = selectedImage;
     const fileToUpload = selectedFile;
@@ -130,65 +140,96 @@ export function ChatInput({
   const isInline = variant === "inline";
 
   return (
-    <div className={isInline ? "w-full" : `absolute bottom-0 left-0 right-0 pb-6 pt-8 transition-colors duration-300 ${styles.fadeBottom}`}>
-      <div className={isInline ? "w-full" : "mx-auto max-w-3xl px-4 lg:px-8"}>
-        <div className="relative flex items-center">
-          
-          {/* Caixa de Digitação Central */}
-          <div className={`flex w-full items-end gap-3 rounded-2xl border backdrop-blur-xl px-4 py-3 transition-all duration-300 ${styles.containerBg} ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}>
+    <>
+      {showLoginPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className={`w-full max-w-md rounded-2xl border p-6 shadow-2xl transition-colors ${isDark ? 'border-white/15 bg-zinc-950 text-white' : 'border-zinc-200 bg-white text-zinc-900'}`}>
+            <p className="text-sm leading-relaxed">
+              Obrigado por interagir e utilizar nossa IA, para prosseguir, por gentileza faça o login.
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLoginPrompt(false)}
+                className={`rounded-xl px-4 py-2 text-xs font-medium transition-colors cursor-pointer ${isDark ? 'text-zinc-300 hover:bg-white/10' : 'text-zinc-600 hover:bg-zinc-100'}`}
+              >
+                Fechar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLoginPrompt(false);
+                  onGoogleLogin?.();
+                }}
+                className="w-auto py-2.5 px-4 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider hover:bg-emerald-500 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer"
+              >
+                Fazer login
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={isInline ? "w-full" : `absolute bottom-0 left-0 right-0 pb-6 pt-8 transition-colors duration-300 ${styles.fadeBottom}`}>
+        <div className={isInline ? "w-full" : "mx-auto max-w-3xl px-4 lg:px-8"}>
+          <div className="relative flex items-center">
             
-            {/* Ícone Lateral Esquerdo */}
-            <div className="mb-1">
-              {isLoading ? (
-                <Loader2 className={`h-4 w-4 shrink-0 animate-spin ${styles.loadingSpinner}`} />
-              ) : (
-                <Search className={`h-4 w-4 shrink-0 transition-colors ${styles.iconColor}`} />
+            {/* Caixa de Digitação Central */}
+            <div className={`flex w-full items-end gap-3 rounded-2xl border backdrop-blur-xl px-4 py-3 transition-all duration-300 ${styles.containerBg} ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}>
+              
+              {/* Ícone Lateral Esquerdo */}
+              <div className="mb-1">
+                {isLoading ? (
+                  <Loader2 className={`h-4 w-4 shrink-0 animate-spin ${styles.loadingSpinner}`} />
+                ) : (
+                  <Search className={`h-4 w-4 shrink-0 transition-colors ${styles.iconColor}`} />
+                )}
+              </div>
+
+              {/* Renderização de Prévia de Imagem */}
+              {selectedImage && (
+                <div className="relative group mb-0.5 animate-in fade-in zoom-in duration-200">
+                  <img src={selectedImage} alt="Preview" className={`h-8 w-8 rounded-lg object-cover border ${styles.imagePreviewBorder}`} />
+                  <button 
+                    onClick={() => { setSelectedImage(null); setSelectedFile(null); }} 
+                    className="absolute -top-1 -right-1 bg-red-500 hover:bg-red-600 rounded-full p-0.5 text-white transition-colors cursor-pointer"
+                  >
+                    <X className="h-2 w-2" />
+                  </button>
+                </div>
+              )}
+              
+              {/* Área de Digitação Multilinha */}
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                disabled={isLoading}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!isLoading) handleSend();
+                  }
+                }}
+                placeholder={isLoading ? "IA processando..." : selectedImage ? "Adicione uma legenda..." : "Peça a SST Intelligence..."}
+                className={`flex-1 bg-transparent text-sm focus:outline-none disabled:cursor-not-allowed resize-none max-h-[150px] py-0.5 min-h-[20px] overflow-y-auto transition-colors ${styles.textArea}`}
+              />
+              
+              {/* Menu de Ações Secundárias (Botão +) */}
+              {!isLoading && (
+                <div className="mb-0.5">
+                  {/* 
+                    ATENÇÃO: Este componente (ChatActionMenu) também pode ter cores escuras nativas. 
+                    Se ao abrir o botão "+" as opções ficarem invisíveis, precisaremos refatorar ele também!
+                  */}
+                  <ChatActionMenu onFileSelect={handleFileSelect} onLevelChange={handleLevelChange} onPin={handlePinMessage} />
+                </div>
               )}
             </div>
-
-            {/* Renderização de Prévia de Imagem */}
-            {selectedImage && (
-              <div className="relative group mb-0.5 animate-in fade-in zoom-in duration-200">
-                <img src={selectedImage} alt="Preview" className={`h-8 w-8 rounded-lg object-cover border ${styles.imagePreviewBorder}`} />
-                <button 
-                  onClick={() => { setSelectedImage(null); setSelectedFile(null); }} 
-                  className="absolute -top-1 -right-1 bg-red-500 hover:bg-red-600 rounded-full p-0.5 text-white transition-colors cursor-pointer"
-                >
-                  <X className="h-2 w-2" />
-                </button>
-              </div>
-            )}
-            
-            {/* Área de Digitação Multilinha */}
-            <textarea
-              ref={textareaRef}
-              rows={1}
-              disabled={isLoading}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  if (!isLoading) handleSend();
-                }
-              }}
-              placeholder={isLoading ? "IA processando..." : selectedImage ? "Adicione uma legenda..." : "Peça a SST Intelligence..."}
-              className={`flex-1 bg-transparent text-sm focus:outline-none disabled:cursor-not-allowed resize-none max-h-[150px] py-0.5 min-h-[20px] overflow-y-auto transition-colors ${styles.textArea}`}
-            />
-            
-            {/* Menu de Ações Secundárias (Botão +) */}
-            {!isLoading && (
-              <div className="mb-0.5">
-                {/* 
-                  ATENÇÃO: Este componente (ChatActionMenu) também pode ter cores escuras nativas. 
-                  Se ao abrir o botão "+" as opções ficarem invisíveis, precisaremos refatorar ele também!
-                */}
-                <ChatActionMenu onFileSelect={handleFileSelect} onLevelChange={handleLevelChange} onPin={handlePinMessage} />
-              </div>
-            )}
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
