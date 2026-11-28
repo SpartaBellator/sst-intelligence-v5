@@ -12,7 +12,7 @@ interface NewChatViewProps {
   isLoading?: boolean 
 }
 
-export function NewChatView({ onMenuClick, onSendMessage, isLoading }: NewChatViewProps) {
+export function NewChatView({ onMenuClick, onSendMessage, onGoogleLogin, isLoading }: NewChatViewProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
   const usuarioAtual = {
@@ -166,12 +166,13 @@ export function NewChatView({ onMenuClick, onSendMessage, isLoading }: NewChatVi
           </h2>
 
           {/* Barra de Chat */}
-          <div className={`w-full mt-4 transition-all duration-300 ${styles.chatInputShadow}`}>
-            <ChatInput 
+              <div className={`w-full mt-4 transition-all duration-300 ${styles.chatInputShadow}`}>
+              <ChatInput 
               variant="inline"
               onSendMessage={(text: string) => onSendMessage?.(text)} 
-              isLoading={isLoading} 
-            />
+              isLoading={isLoading}
+              onGoogleLogin={onGoogleLogin}
+          />
           </div>
         </div>
 

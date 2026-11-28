@@ -16,7 +16,7 @@ interface ChatAreaProps {
   messages: any[] 
 }
 
-export function ChatArea({ onMenuClick, onSendMessage, isLoading, conversationId, messages }: ChatAreaProps) {
+export function ChatArea({ onMenuClick, onSendMessage, onGoogleLogin, isLoading, conversationId, messages }: ChatAreaProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // ==========================================
@@ -128,8 +128,8 @@ export function ChatArea({ onMenuClick, onSendMessage, isLoading, conversationId
   };
 
   function handleGoogleLogin(): void {
-    throw new Error("Function not implemented.");
-  }
+  throw new Error("Function not implemented.");
+}
 
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden transition-colors duration-300">
@@ -206,11 +206,11 @@ export function ChatArea({ onMenuClick, onSendMessage, isLoading, conversationId
       </div>
 
       {/* Chat Input */}
-      <div className="absolute bottom-0 left-0 right-0 z-20">
-        <ChatInput onSendMessage={handleInternalSend} isLoading={isLoading} 
-        onGoogleLogin={handleGoogleLogin}
-        />
-      </div>
+      <ChatInput
+       onSendMessage={handleInternalSend}
+       isLoading={isLoading}
+      onGoogleLogin={onGoogleLogin}
+       />
     </div>
   )
 }
