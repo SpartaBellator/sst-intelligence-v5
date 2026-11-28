@@ -10,6 +10,7 @@ import { useTheme } from "@/providers/theme-provider";
 interface ChatAreaProps {
   onMenuClick?: () => void
   onSendMessage: (text: string, image_data?: string | File) => void 
+  onGoogleLogin?: () => void
   isLoading?: boolean
   conversationId: string | null
   messages: any[] 

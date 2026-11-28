@@ -8,6 +8,7 @@ import { Menu, X, LogOut, UserPlus } from "lucide-react"
 interface NewChatViewProps {
   onMenuClick?: () => void
   onSendMessage: (message: string) => void 
+  onGoogleLogin?: () => void
   isLoading?: boolean 
 }
 

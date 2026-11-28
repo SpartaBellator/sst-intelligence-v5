@@ -388,7 +388,12 @@ export default function SSTIntelligencePage() {
        {/* Área das Views */}
        <div className="flex-1 flex flex-col h-full w-full relative">
          {chatState === "new" && (
-           <NewChatView onMenuClick={() => setSidebarOpen(!sidebarOpen)} onSendMessage={handleSendMessage} isLoading={isLoading} />
+           <NewChatView
+             onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+             onSendMessage={handleSendMessage}
+             isLoading={isLoading}
+             onGoogleLogin={handleGoogleLogin}
+           />
          )}
          {chatState === "conversation" && (
            <ChatArea 
@@ -396,9 +401,9 @@ export default function SSTIntelligencePage() {
              onMenuClick={() => setSidebarOpen(!sidebarOpen)}
              onSendMessage={handleSendMessage}
              isLoading={isLoading} 
-             conversationId={currentChatId} 
-             // Opcional: Se sua ChatArea precisar do user, passe-o aqui também: user={user}
-           />        
+             conversationId={currentChatId}
+             onGoogleLogin={handleGoogleLogin}
+           />
          )}
          {chatState === "my-items" && <MyItemsView onMenuClick={() => setSidebarOpen(!sidebarOpen)} />}
          {chatState === "commands" && <CommandsView onMenuClick={() => setSidebarOpen(!sidebarOpen)} />}
